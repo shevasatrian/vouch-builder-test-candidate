@@ -1,0 +1,18 @@
+# Render Blueprint — free web service, no credit card required.
+# Deploy: push to GitHub, then in the Render dashboard "New > Blueprint" and
+# point it at this repo, or "New > Web Service" and use the settings below.
+services:
+  - type: web
+    name: vouch-night-handover
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # set this in the dashboard (Environment); never commit it
+      - key: HANDOVER_MODEL
+        value: claude-opus-4-8
+      - key: NODE_ENV
+        value: production
