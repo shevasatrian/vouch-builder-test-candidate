@@ -1,7 +1,9 @@
-# CLAUDE.md — working notes for agents & contributors
+# CLAUDE.md
 
-Guidance for anyone (human or AI) modifying this service. Read this before
-editing — the grounding contract is load-bearing and easy to break by accident.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Read this before editing — the grounding contract below is load-bearing and easy
+to break by accident.
 
 ## What this is
 
@@ -18,7 +20,17 @@ npm install
 npm run dev        # tsx watch on :3000  (LLM_MODE=mock unless ANTHROPIC_API_KEY set)
 npm test           # vitest: 23 unit + e2e tests, no network needed
 npm run build && npm start
-npm run typecheck
+npm run typecheck  # tsc --noEmit — this is the lint/CI gate (no separate linter configured)
+
+# Run a single test file or a single test by name:
+npx vitest run test/pipeline.test.ts
+npx vitest run -t "neutralizes the prompt-injection"
+npx vitest watch test/reconcile.test.ts   # re-run on change
+
+# Exercise the running service:
+curl -s localhost:3000/demo | jq                     # JSON
+curl -s "localhost:3000/demo?format=html"            # HTML page
+curl -s "localhost:3000/demo?morningDate=2026-05-28" # a specific morning
 ```
 
 - **CommonJS** (not ESM): no `.js` extensions on relative imports; `require.main`
