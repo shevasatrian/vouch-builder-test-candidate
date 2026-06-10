@@ -38,8 +38,8 @@ curl -s -X POST https://<host>/handover \
 
 ```bash
 npm install
-cp .env.example .env          # optional: set ANTHROPIC_API_KEY for the live model
-npm run dev                   # tsx watch, http://localhost:3000
+cp .env.example .env          # optional: set a provider API key for the live model
+npm run dev                   # tsx watch, http://localhost:3000 (auto-loads .env)
 # in another shell:
 curl -s localhost:3000/demo | jq
 curl -s "localhost:3000/demo?format=html" > handover.html
@@ -47,8 +47,20 @@ curl -s "localhost:3000/demo?format=html" > handover.html
 
 **No API key?** The service auto-runs in `LLM_MODE=mock`: the deterministic
 reconciliation engine runs fully, the night-log parse uses a committed fixture,
-and prose falls back to a deterministic phrasing. Set `ANTHROPIC_API_KEY` (and
-optionally `LLM_MODE=live`) to use the model on arbitrary, unseen logs.
+and prose falls back to a deterministic phrasing.
+
+**Live model — pick a provider.** The LLM client is pluggable; grounding is
+identical either way (same tool-forced contract, same verbatim-span gate,
+code-attached citations).
+
+```bash
+# Anthropic (default provider)
+ANTHROPIC_API_KEY=sk-ant-...            # LLM_PROVIDER defaults to anthropic
+
+# Google Gemini (free tier — https://aistudio.google.com/apikey)
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=AIza...                  # model defaults to gemini-2.5-flash
+```
 
 ```bash
 npm run build       # compile to dist/

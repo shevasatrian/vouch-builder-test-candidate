@@ -2,9 +2,13 @@
 
 **Time:** ~2 hours, one sitting. Commit history has the timestamps (not squashed).
 
-**Stack:** TypeScript + Express, Anthropic SDK (`claude-opus-4-8`), zod, pino.
-Runs offline in a `mock` mode (deterministic + committed fixtures) and against
-the live model when `ANTHROPIC_API_KEY` is set.
+**Stack:** TypeScript + Express, zod, pino. The LLM client is pluggable behind
+one `callTool` interface — `anthropic` (`claude-opus-4-8`, via SDK) or `gemini`
+(`gemini-2.5-flash`, tool-forced function calling over REST, with retry on
+transient 5xx). Runs offline in a `mock` mode (deterministic + committed
+fixtures) and against the live model when a provider key is set
+(`LLM_PROVIDER` + the matching key). Grounding is identical across providers:
+the same verbatim-span gate and code-attached citations apply either way.
 
 ---
 

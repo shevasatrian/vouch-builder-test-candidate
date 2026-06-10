@@ -35,9 +35,16 @@ curl -s "localhost:3000/demo?morningDate=2026-05-28" # a specific morning
 
 - **CommonJS** (not ESM): no `.js` extensions on relative imports; `require.main`
   guard in `server.ts`. Don't add `"type":"module"`.
-- **Mock vs live**: with no `ANTHROPIC_API_KEY`, `LLM_MODE` defaults to `mock`
+- **Mock vs live**: with no provider key, `LLM_MODE` defaults to `mock`
   (offline fixtures in `src/llm/fixtures.ts`). Tests always inject a
   `MockLlmClient` directly, so they never hit the network even if a key is set.
+- **Provider is pluggable**: `LLM_PROVIDER` selects `anthropic` (default) or
+  `gemini`. Each provider implements the same `LlmClient.callTool` contract
+  (`src/llm/{anthropic,gemini}.ts`), `makeLlmClient` picks one in
+  `src/llm/index.ts`. Gemini uses tool-forced function calling (mode `ANY`) over
+  REST — no SDK dep — with a JSON-Schema→Gemini schema converter and retry on
+  429/500/503. Grounding is unchanged: the same verbatim-span gate and
+  code-attached citations apply regardless of provider.
 
 ## Architecture (data flow)
 
@@ -89,8 +96,12 @@ curl -s "localhost:3000/demo?morningDate=2026-05-28" # a specific morning
   (`ROOMLESS_CATEGORIES`). Add a section rule in `sections.ts` if needed.
 - **Tune urgency**: `PRIORITY` map + `ONFIRE_THRESHOLD` in `sections.ts`.
 - **Shift definition**: `config.shift` cutoffs + `reconcile/shift.ts`.
-- **Model / cost**: `HANDOVER_MODEL` env (default `claude-opus-4-8`; `claude-sonnet-4-6`
-  / `claude-haiku-4-5` are cheaper for high volume).
+- **Model / cost**: `HANDOVER_MODEL` env. Anthropic default `claude-opus-4-8`
+  (`claude-sonnet-4-6` / `claude-haiku-4-5` cheaper for high volume). Gemini
+  default `gemini-2.5-flash` (`gemini-2.5-pro` / `gemini-2.0-flash` also valid).
+- **New provider**: implement `LlmClient` in `src/llm/<name>.ts`, branch in
+  `makeLlmClient`. Keep tool-forced/structured output so the model can only
+  return declared fields — that's the grounding boundary.
 
 ## Logging
 

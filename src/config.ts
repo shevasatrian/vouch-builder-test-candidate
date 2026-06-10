@@ -4,12 +4,16 @@
  */
 
 export type LlmMode = "live" | "mock";
+export type LlmProvider = "anthropic" | "gemini";
 
 export interface Config {
   port: number;
   logLevel: string;
   llmMode: LlmMode;
+  /** Which live provider to use when llmMode is "live". */
+  llmProvider: LlmProvider;
   anthropicApiKey: string | undefined;
+  geminiApiKey: string | undefined;
   model: string;
   /**
    * A night shift runs ~23:00–07:00 and spans two calendar dates. We attribute
@@ -27,16 +31,29 @@ export interface Config {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const apiKey = env.ANTHROPIC_API_KEY?.trim() || undefined;
+  const anthropicApiKey = env.ANTHROPIC_API_KEY?.trim() || undefined;
+  const geminiApiKey = env.GEMINI_API_KEY?.trim() || env.GOOGLE_API_KEY?.trim() || undefined;
+
+  // Provider selection: explicit LLM_PROVIDER wins; otherwise prefer Gemini only
+  // when it's the only key present, so existing Anthropic setups are unchanged.
+  const explicitProvider = env.LLM_PROVIDER?.trim() as LlmProvider | undefined;
+  const llmProvider: LlmProvider =
+    explicitProvider ?? (geminiApiKey && !anthropicApiKey ? "gemini" : "anthropic");
+
+  const providerKey = llmProvider === "gemini" ? geminiApiKey : anthropicApiKey;
   const explicitMode = env.LLM_MODE?.trim() as LlmMode | undefined;
-  const llmMode: LlmMode = explicitMode ?? (apiKey ? "live" : "mock");
+  const llmMode: LlmMode = explicitMode ?? (providerKey ? "live" : "mock");
+
+  const defaultModel = llmProvider === "gemini" ? "gemini-2.5-flash" : "claude-opus-4-8";
 
   return {
     port: Number(env.PORT) || 3000,
     logLevel: env.LOG_LEVEL?.trim() || "info",
     llmMode,
-    anthropicApiKey: apiKey,
-    model: env.HANDOVER_MODEL?.trim() || "claude-opus-4-8",
+    llmProvider,
+    anthropicApiKey,
+    geminiApiKey,
+    model: env.HANDOVER_MODEL?.trim() || defaultModel,
     shift: {
       eveningStartHour: 18,
       morningEndHour: 12,

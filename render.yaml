@@ -10,9 +10,17 @@ services:
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
-      - key: ANTHROPIC_API_KEY
-        sync: false # set this in the dashboard (Environment); never commit it
+      # Provider: "gemini" or "anthropic". Set the matching API key below.
+      - key: LLM_PROVIDER
+        value: gemini
+      # Gemini key (free tier at https://aistudio.google.com/apikey).
+      # Set in the dashboard (Environment) — never commit it.
+      - key: GEMINI_API_KEY
+        sync: false
+      # For Anthropic instead, set LLM_PROVIDER=anthropic and provide:
+      # - key: ANTHROPIC_API_KEY
+      #   sync: false
       - key: HANDOVER_MODEL
-        value: claude-opus-4-8
+        value: gemini-2.5-flash
       - key: NODE_ENV
         value: production
